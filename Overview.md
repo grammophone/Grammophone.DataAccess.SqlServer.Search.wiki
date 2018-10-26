@@ -7,7 +7,8 @@ Usage:
 ```C#
 var parser = new SearchParser(SearchPhraseMode.Inflectional);
 
-var (convertedSearchString, parsedSuccessfully) = parser.ParseToText("(drugs or medication) -marijuana");
+var (convertedSearchString, parsedSuccessfully) =
+  parser.ParseToText("(drugs or medication) -marijuana");
 
 ```
 
