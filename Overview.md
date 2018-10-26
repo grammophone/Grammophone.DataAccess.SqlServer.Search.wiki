@@ -13,3 +13,6 @@ var (convertedSearchString, parsedSuccessfully) =
 ```
 
 If the second member of the tuple indicates that the search string was not parsed successfully, a simpler tokenization takes place by invoking `SearchParser.SimpleParseToText(string)` as a fallback and is returned as a result.
+
+This is the syntax cheat sheet as given in the original article:
+![syntax cheat sheet](http://www.sqlservercentral.com/Images/1783.png)
