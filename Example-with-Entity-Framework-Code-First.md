@@ -71,7 +71,7 @@ RETURN
 GO
 ```
 
-We will map the above function to a homonymous function in our DbContext descendant. We will use the (CodeFirstFunctions)[https://github.com/moozzyk/CodeFirstFunctions] library for this purpose and will add the following line in our `OnModelCreating` method override of our `DbContext`:
+We will map the above function to a homonymous function in our DbContext descendant. We will use the [CodeFirstFunctions](https://github.com/moozzyk/CodeFirstFunctions) library for this purpose and will add the following line in our `OnModelCreating` method override of our `DbContext`:
 
 ```C#
 modelBuilder.Conventions.Add(new FunctionsConvention<ClaimsDbContext>("dbo"));
@@ -104,12 +104,14 @@ public class RankedEntity<E>
 }
 ```
 
-The composing function is:
+The composing function will use this query parser library and will be istself composable for further LINQ building:
 
 ```C#
-public IQueryable<RankedEntity<ClaimType>> EnglishClaimTypeRankedSearch(string query, SearchPhraseMode searchPhraseMode)
+public IQueryable<RankedEntity<ClaimType>> ClaimTypeRankedSearch(
+  string query,
+  SearchPhraseMode searchPhraseMode)
 {
-  (string queryExpression, _) = parser.ParseToText(query, searchMode);
+  (string queryExpression, _) = parser.ParseToText(query, searchPhraseMode);
 
   if (String.IsNullOrWhiteSpace(queryExpression))
   {
