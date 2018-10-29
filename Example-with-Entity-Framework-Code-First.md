@@ -104,7 +104,7 @@ public class RankedEntity<E>
 }
 ```
 
-The composing function will use this query parser library and will be istself composable for further LINQ building:
+The composing function will use this query parser library and will be itself composable for further LINQ building:
 
 ```C#
 public IQueryable<RankedEntity<ClaimType>> ClaimTypeRankedSearch(
@@ -120,7 +120,7 @@ public IQueryable<RankedEntity<ClaimType>> ClaimTypeRankedSearch(
   }
 
   var joinedQuery = from ct in this.ClaimTypes
-                    join kr in this.EnglishClaimTypeSearchKeys(queryExpression)
+                    join kr in this.ClaimTypeSearchKeys(queryExpression)
                     on ct.ID equals kr.ID
                     select new RankedEntity<ClaimType> { Entity = ct, Rank = kr.Rank };
 
