@@ -3,15 +3,15 @@ We will proceed with an example for full-text searching through entities named `
 ```C#
 public class ClaimType
 {
-	public virtual int ID { get; set; }
+  public virtual int ID { get; set; }
 
-	[MaxLength(256)]
-	public virtual string Name { get; set; }
+  [MaxLength(256)]
+  public virtual string Name { get; set; }
 
-	public virtual string Description { get; set; }
+  public virtual string Description { get; set; }
 
-	[MaxLength(256)]
-	public virtual string Tags { get; set; }
+  [MaxLength(256)]
+  public virtual string Tags { get; set; }
 }
 ```
 
@@ -21,9 +21,9 @@ We also define a complex type called `KeyRank` which serves as a specialized pai
 [ComplexType]
 public class KeyRank
 {
-	public virtual int ID { get; set; }
+  public virtual int ID { get; set; }
 
-	public virtual int Rank { get; set; }
+  public virtual int Rank { get; set; }
 }
 ```
 
@@ -34,12 +34,12 @@ CREATE FULLTEXT CATALOG ClaimTypesCatalog;
 
 CREATE FULLTEXT INDEX ON [ClaimTypes]
 (
-	[Name]
-		LANGUAGE 1033,
-	[Description]
-		LANGUAGE 1033,
-	[Tags]
-		LANGUAGE 1033
+  [Name]
+    LANGUAGE 1033,
+  [Description]
+    LANGUAGE 1033,
+  [Tags]
+    LANGUAGE 1033
 )
 KEY INDEX [PK_dbo.ClaimTypes]
 ON ClaimTypesCatalog
@@ -50,23 +50,23 @@ GO
 CREATE FUNCTION ClaimTypeSearchKeys(@expression nvarchar(4000))
 RETURNS TABLE AS
 RETURN
-	SELECT TOP 100 PERCENT kr.[KEY] AS [ID], SUM(kr.[RANK]) AS [Rank] FROM
-	(
-		SELECT [KEY], [RANK] * 4 AS [RANK]
-		FROM CONTAINSTABLE(
-			[ClaimTypes],
-			([Name], [Tags]), 
-			@expression) 
-		
-		UNION
-		
-		SELECT [KEY], [RANK] * 1 AS [RANK]
-		FROM CONTAINSTABLE(
-			[ClaimTypes],
-			([Description]), 
-			@expression) 
-	) AS kr
-	GROUP BY kr.[KEY];
+  SELECT TOP 100 PERCENT kr.[KEY] AS [ID], SUM(kr.[RANK]) AS [Rank] FROM
+  (
+    SELECT [KEY], [RANK] * 4 AS [RANK]
+    FROM CONTAINSTABLE(
+      [ClaimTypes],
+      ([Name], [Tags]), 
+      @expression) 
+    
+    UNION
+    
+    SELECT [KEY], [RANK] * 1 AS [RANK]
+    FROM CONTAINSTABLE(
+      [ClaimTypes],
+      ([Description]), 
+      @expression) 
+  ) AS kr
+  GROUP BY kr.[KEY];
 
 GO
 ```
@@ -82,13 +82,13 @@ Then, in our `DbContext` we define:
 [DbFunction(nameof(ClaimsDbContext), nameof(ClaimTypeSearchKeys))]
 public IQueryable<KeyRank> ClaimTypeSearchKeys(string queryExpression)
 {
-	var queryExpressionParameter = queryExpression != null ?
-		new ObjectParameter("expression", queryExpression) :
-		new ObjectParameter("expression", typeof(string));
+  var queryExpressionParameter = queryExpression != null ?
+    new ObjectParameter("expression", queryExpression) :
+    new ObjectParameter("expression", typeof(string));
 
-	return ((IObjectContextAdapter)this).ObjectContext.CreateQuery<KeyRank>(
-		$"[{nameof(ClaimsDbContext)}].[ClaimTypeSearchKeys](@expression)",
-		queryExpressionParameter);
+  return ((IObjectContextAdapter)this).ObjectContext.CreateQuery<KeyRank>(
+    $"[{nameof(ClaimsDbContext)}].[ClaimTypeSearchKeys](@expression)",
+    queryExpressionParameter);
 }
 ```
 
@@ -98,9 +98,9 @@ Thus we will map the search results to LINQ function returning `IQueryable<Ranke
 ```C#
 public class RankedEntity<E>
 {
-	public E Entity { get; set; }
+  public E Entity { get; set; }
 
-	public int Rank { get; set; }
+  public int Rank { get; set; }
 }
 ```
 
