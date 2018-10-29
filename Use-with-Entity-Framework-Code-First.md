@@ -17,7 +17,7 @@ public class ClaimType
 
 We also define a complex type called `KeyRank` which serves as a specialized pair of IDs of entities found and their corresponding search relevance rank:
 
-```SQL
+```C#
 [ComplexType]
 public class KeyRank
 {
@@ -29,7 +29,7 @@ public class KeyRank
 
 After our initial migration is run, the table `ClaimTypes` is created in our SQL Server. Then we create a the required full-text catalog and a SQL server function:
 
-```SqlServer
+```SQL
 CREATE FULLTEXT CATALOG ClaimTypesCatalog;
 
 CREATE FULLTEXT INDEX ON [ClaimTypes]
@@ -72,6 +72,15 @@ GO
 
 ```
 
+Then we will map the search results to LINQ function returning `IQueryable<RankedEntity<ClaimType>>` results, where `RankedEntity<E>` is:
+
+```C#
+public class RankedEntity<E>
+{
+	public E Entity { get; set; }
+
+	public int Rank { get; set; }
+}
+```
 
 
-This will create a corresponding table in SQL server. Subsequently, we create a SQL function which 
