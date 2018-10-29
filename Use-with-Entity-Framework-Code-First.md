@@ -69,10 +69,31 @@ RETURN
 	GROUP BY kr.[KEY];
 
 GO
-
 ```
 
-Then we will map the search results to LINQ function returning `IQueryable<RankedEntity<ClaimType>>` results, where `RankedEntity<E>` is:
+We will map the above function to a homonymous function in our DbContext descendant. We will use the (CodeFirstFunctions)[https://github.com/moozzyk/CodeFirstFunctions] library for this purpose and will add the following line in our `OnModelCreating` method override of our `DbContext`:
+
+```C#
+modelBuilder.Conventions.Add(new FunctionsConvention<ClaimsDbContext>("dbo"));
+```
+
+Then, in our `DbContext` we define:
+```C#
+[DbFunction(nameof(ClaimsDbContext), nameof(ClaimTypeSearchKeys))]
+public IQueryable<KeyRank> ClaimTypeSearchKeys(string queryExpression)
+{
+	var queryExpressionParameter = queryExpression != null ?
+		new ObjectParameter("expression", queryExpression) :
+		new ObjectParameter("expression", typeof(string));
+
+	return ((IObjectContextAdapter)this).ObjectContext.CreateQuery<KeyRank>(
+		$"[{nameof(ClaimsDbContext)}].[ClaimTypeSearchKeys](@expression)",
+		queryExpressionParameter);
+}
+```
+
+The above function is composable in other LINQ queries. We may leverage it to return more than pairs of IDs and ranks.
+Thus we will map the search results to LINQ function returning `IQueryable<RankedEntity<ClaimType>>` results, where `RankedEntity<E>` is:
 
 ```C#
 public class RankedEntity<E>
@@ -83,4 +104,25 @@ public class RankedEntity<E>
 }
 ```
 
+The composing function is:
 
+```C#
+public IQueryable<RankedEntity<ClaimType>> EnglishClaimTypeRankedSearch(string query, SearchPhraseMode searchPhraseMode)
+{
+  (string queryExpression, _) = parser.ParseToText(query, searchMode);
+
+  if (String.IsNullOrWhiteSpace(queryExpression))
+  {
+    return from ct in this.ClaimTypes
+           select new RankedEntity<ClaiType> { Entity = ct, Rank = 1 };
+  }
+
+  var joinedQuery = from ct in this.ClaimTypes
+                    join kr in this.EnglishClaimTypeSearchKeys(queryExpression) on ct.ID equals kr.ID
+                    select new RankedEntity<ClaimType> { Entity = ct, Rank = kr.Rank };
+
+  return joinedQuery;
+}
+```
+
+In the above, `parser` is a `SearchParser` instance.
