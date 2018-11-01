@@ -27,7 +27,9 @@ public class KeyRank
 }
 ```
 
-After our initial migration is run, the table `ClaimTypes` is created in our SQL Server. Then we create a the required full-text catalog and a SQL server function:
+After our initial migration is run, the table `ClaimTypes` is created in our SQL Server.
+Then we create a full-text catalog, a full-text index on table `ClaimTypes`
+and a SQL server function to search claim types via the full-text index:
 
 ```SQL
 CREATE FULLTEXT CATALOG ClaimTypesCatalog;
@@ -71,13 +73,13 @@ RETURN
 GO
 ```
 
-We will map the above function to a homonymous function in our DbContext descendant. We will use the [CodeFirstFunctions](https://github.com/moozzyk/CodeFirstFunctions) library for this purpose and will add the following line in our `OnModelCreating` method override of our `DbContext`:
+We will map the above function to a homonymous function in our DbContext descendant. We will use the [CodeFirstFunctions](https://github.com/moozzyk/CodeFirstFunctions) library for this purpose and will add the following line in our `OnModelCreating` method override of our `DbContext` descendant:
 
 ```C#
 modelBuilder.Conventions.Add(new FunctionsConvention<ClaimsDbContext>("dbo"));
 ```
 
-Then, in our `DbContext` we define:
+Then, in our `DbContext` descendant we define:
 ```C#
 [DbFunction(nameof(ClaimsDbContext), nameof(ClaimTypeSearchKeys))]
 public IQueryable<KeyRank> ClaimTypeSearchKeys(string queryExpression)
@@ -93,7 +95,7 @@ public IQueryable<KeyRank> ClaimTypeSearchKeys(string queryExpression)
 ```
 
 The above function is composable in other LINQ queries. We may leverage it to return more than pairs of IDs and ranks.
-Thus we will map the search results to LINQ function returning `IQueryable<RankedEntity<ClaimType>>` results, where `RankedEntity<E>` is:
+Thus we will map the search results to a LINQ function returning `IQueryable<RankedEntity<ClaimType>>` results, where `RankedEntity<E>` is:
 
 ```C#
 public class RankedEntity<E>
