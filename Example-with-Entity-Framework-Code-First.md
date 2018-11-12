@@ -107,7 +107,7 @@ public class RankedEntity<E>
 ```
 
 The composing function will use a query `parser` from the
-[Grammophone.DataAccess.SqlServer.Search](https://github.com/grammophone/Grammophone.DataAccess.SqlServer.Search/) library and will be itself
+[Grammophone.DataAccess.SqlServer.Search](https://github.com/grammophone/Grammophone.DataAccess.SqlServer.Search/) library to convert from google-like syntax to `CONTAINS`/`CONTAINSTABLE` syntax. It will be itself
 composable for further LINQ building:
 
 ```C#
