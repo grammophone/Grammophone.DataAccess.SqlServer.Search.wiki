@@ -126,7 +126,11 @@ public IQueryable<RankedEntity<ClaimType>> ClaimTypeRankedSearch(
   var joinedQuery = from ct in this.ClaimTypes
                     join kr in this.ClaimTypeSearchKeys(queryExpression)
                     on ct.ID equals kr.ID
-                    select new RankedEntity<ClaimType> { Entity = ct, Rank = kr.Rank };
+                    select new RankedEntity<ClaimType>
+                    {
+                      Entity = ct,
+                      Rank = kr.Rank
+                    };
 
   return joinedQuery;
 }
